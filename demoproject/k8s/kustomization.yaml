@@ -1,0 +1,62 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flight-booking
+resources:
+  - namespace.yaml
+  - frontend-deployment.yaml
+  - frontend-service.yaml
+  - auth-deployment.yaml
+  - auth-service.yaml
+  - user-deployment.yaml
+  - user-service.yaml
+  - flight-search-deployment.yaml
+  - flight-search-service.yaml
+  - inventory-deployment.yaml
+  - inventory-service.yaml
+  - booking-deployment.yaml
+  - booking-service.yaml
+  - payment-deployment.yaml
+  - payment-service.yaml
+  - ticket-deployment.yaml
+  - ticket-service.yaml
+  - checkin-deployment.yaml
+  - checkin-service.yaml
+  - notification-deployment.yaml
+  - notification-service.yaml
+  - loyalty-deployment.yaml
+  - loyalty-service.yaml
+  - ingress.yaml
+images:
+  - name: flight-frontend
+    newName: YOUR_DOCKERHUB_USERNAME/flight-frontend
+    newTag: "1.0.0"
+  - name: flight-auth-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-auth-service
+    newTag: "1.0.0"
+  - name: flight-user-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-user-service
+    newTag: "1.0.0"
+  - name: flight-search-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-search-service
+    newTag: "1.0.0"
+  - name: flight-inventory-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-inventory-service
+    newTag: "1.0.0"
+  - name: flight-booking-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-booking-service
+    newTag: "1.0.0"
+  - name: flight-payment-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-payment-service
+    newTag: "1.0.0"
+  - name: flight-ticket-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-ticket-service
+    newTag: "1.0.0"
+  - name: flight-checkin-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-checkin-service
+    newTag: "1.0.0"
+  - name: flight-notification-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-notification-service
+    newTag: "1.0.0"
+  - name: flight-loyalty-service
+    newName: YOUR_DOCKERHUB_USERNAME/flight-loyalty-service
+    newTag: "1.0.0"

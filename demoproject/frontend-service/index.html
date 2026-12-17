@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Skyway | Find your next flight</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14283f;
+      --muted: #64758b;
+      --blue: #1769e0;
+      --blue-dark: #0c4eb4;
+      --line: #e4eaf2;
+      --surface: #fff;
+      --background: #f5f8fc;
+      --shadow: 0 16px 42px rgba(28, 54, 88, .09);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw, calc((100vw - 1180px) / 2)); background: #fff; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 21px; font-weight: 800; letter-spacing: -.7px; text-decoration: none; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; background: #e9f2ff; color: var(--blue); font-size: 20px; }
+    .top-nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-weight: 600; }
+    .top-nav a { color: inherit; text-decoration: none; }
+    .top-nav a:hover { color: var(--blue); }
+    .user-chip { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 13px; }
+    .avatar { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: #e9f2ff; color: var(--blue); font-weight: 800; }
+    main { max-width: 1180px; margin: auto; padding: 34px 24px 70px; }
+    .hero { position: relative; overflow: hidden; min-height: 270px; padding: 43px 48px; border-radius: 22px; background: linear-gradient(112deg, #102d54 0%, #14549a 56%, #2888c9 100%); color: white; }
+    .hero::after { position: absolute; top: -128px; right: 7%; width: 410px; height: 410px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; content: ""; box-shadow: 0 0 0 38px rgba(255,255,255,.045), 0 0 0 78px rgba(255,255,255,.035); }
+    .hero-copy { position: relative; z-index: 1; max-width: 560px; }
+    .eyebrow { margin: 0 0 11px; color: #b7d9ff; font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -1.7px; }
+    .hero p:last-child { margin: 15px 0 0; color: #deedff; font-size: 16px; }
+    .search-card { position: relative; z-index: 2; margin: -35px 22px 38px; padding: 23px 25px 25px; border: 1px solid rgba(228,234,242,.85); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .search-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+    .search-heading h2 { margin: 0; font-size: 17px; }
+    .trip-label { color: var(--blue); font-size: 12px; font-weight: 750; }
+    .search-form { display: grid; grid-template-columns: 1fr 1fr 1.1fr auto; gap: 12px; align-items: end; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .input-wrap { position: relative; }
+    .input-wrap span { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); }
+    .field input { width: 100%; height: 48px; padding: 0 13px 0 39px; border: 1px solid #dce4ee; border-radius: 9px; outline: none; background: white; color: var(--ink); font-weight: 650; }
+    .field input:focus { border-color: #7eaff2; box-shadow: 0 0 0 3px #e6f0ff; }
+    .primary-button { min-height: 48px; padding: 0 23px; border: 0; border-radius: 9px; background: var(--blue); color: white; font-weight: 750; transition: background .15s, transform .15s; }
+    .primary-button:hover { transform: translateY(-1px); background: var(--blue-dark); }
+    .primary-button:disabled { cursor: wait; opacity: .65; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 0 0 16px; }
+    .section-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.5px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    #result-count { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .flight-list { display: grid; gap: 13px; }
+    .flight-card { display: grid; grid-template-columns: minmax(185px, 1.1fr) minmax(230px, 1.5fr) minmax(140px, .75fr) auto; gap: 20px; align-items: center; padding: 21px 23px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 5px 16px rgba(28,54,88,.035); }
+    .airline { display: flex; align-items: center; gap: 12px; }
+    .airline-mark { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 13px; background: #eaf3ff; color: var(--blue); font-size: 20px; }
+    .flight-number { font-weight: 800; }
+    .flight-sub { color: var(--muted); font-size: 12px; }
+    .route { display: grid; grid-template-columns: 1fr minmax(54px, .7fr) 1fr; align-items: center; gap: 9px; }
+    .airport:last-child { text-align: right; }
+    .airport-code { font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
+    .airport-time { color: var(--muted); font-size: 12px; }
+    .route-line { position: relative; height: 1px; background: #b8c8db; }
+    .route-line::after { position: absolute; top: -4px; right: 0; width: 8px; height: 8px; border-top: 1px solid #91a5bd; border-right: 1px solid #91a5bd; content: ""; transform: rotate(45deg); }
+    .route-caption { margin-top: 7px; color: var(--muted); font-size: 10px; text-align: center; }
+    .fare { text-align: right; }
+    .fare small { display: block; color: var(--muted); font-size: 11px; }
+    .fare strong { font-size: 22px; letter-spacing: -.5px; }
+    .book-button { min-height: 42px; padding: 0 17px; white-space: nowrap; }
+    .notice { margin: 18px 0 0; padding: 13px 15px; border-radius: 10px; background: #edf5ff; color: #315a88; font-size: 13px; }
+    .notice:empty { display: none; }
+    .notice.error { background: #fff0ef; color: #a63a32; }
+    .notice.success { background: #eaf8f0; color: #17623b; }
+    .below-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; margin-top: 34px; }
+    .info-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .info-card h3 { margin: 0 0 7px; font-size: 16px; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .lookup-form { display: flex; gap: 9px; margin-top: 15px; }
+    .lookup-form input { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid #dce4ee; border-radius: 8px; }
+    .lookup-form button { min-height: 42px; padding: 0 15px; white-space: nowrap; }
+    #booking-details { margin-top: 13px; color: #315a88; font-size: 13px; overflow-wrap: anywhere; }
+    .service-area { margin-top: 42px; scroll-margin-top: 24px; }
+    .service-intro { margin-bottom: 17px; }
+    .service-intro h2 { margin: 0; font-size: 23px; letter-spacing: -.5px; }
+    .service-intro p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .service-card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .service-card h3 { margin: 0; font-size: 16px; }
+    .service-card > p { margin: 5px 0 15px; color: var(--muted); font-size: 12px; }
+    .service-card form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+    .service-card .field input, .service-card .field select { height: 41px; padding: 0 10px; border: 1px solid #dce4ee; border-radius: 8px; background: white; color: var(--ink); }
+    .service-card .field input:focus, .service-card .field select:focus { border-color: #7eaff2; outline: 3px solid #e6f0ff; }
+    .service-card button { min-height: 41px; padding: 0 13px; border: 0; border-radius: 8px; background: #eaf3ff; color: var(--blue-dark); font-weight: 750; }
+    .service-card button:hover { background: #dcecff; }
+    .service-card button.primary-button { background: var(--blue); color: white; }
+    .service-card button.primary-button:hover { background: var(--blue-dark); }
+    .service-card .wide { grid-column: 1 / -1; }
+    .service-card .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .service-output { min-height: 18px; margin: 11px 0 0; color: #315a88; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .service-output:empty { display: none; }
+    .service-note { color: var(--muted); font-size: 11px; }
+    .top-nav a[href="#services"] { color: var(--blue); }
+    footer { display: flex; justify-content: space-between; gap: 18px; max-width: 1180px; margin: 0 auto; padding: 20px 24px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .topbar { height: 64px; padding: 0 18px; }
+      .top-nav { gap: 14px; }
+      .top-nav a:first-child { display: none; }
+      main { padding: 22px 15px 45px; }
+      .hero { min-height: 230px; padding: 34px 25px; }
+      .hero::after { right: -210px; }
+      .search-card { margin: -28px 8px 31px; padding: 19px; }
+      .search-form { grid-template-columns: 1fr 1fr; }
+      .search-form .primary-button { grid-column: 1 / -1; }
+      .flight-card { grid-template-columns: 1fr auto; gap: 15px; padding: 17px; }
+      .route { grid-column: 1 / -1; grid-row: 2; }
+      .fare { grid-column: 1; grid-row: 3; text-align: left; }
+      .book-button { grid-column: 2; grid-row: 3; }
+      .below-grid, .service-grid { grid-template-columns: 1fr; }
+      .below-grid { margin-top: 25px; }
+      footer { padding-right: 18px; padding-left: 18px; }
+    }
+    @media (max-width: 430px) {
+      .top-nav { gap: 8px; }
+      .user-chip { padding-right: 8px; }
+      .user-chip span:last-child { display: none; }
+      .hero { border-radius: 16px; }
+      .search-form { grid-template-columns: 1fr; }
+      .search-form .primary-button { grid-column: auto; }
+      .search-card { margin-right: 0; margin-left: 0; }
+      .section-heading { align-items: start; flex-direction: column; gap: 5px; }
+      footer { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Skyway home">
+      <span class="brand-mark" aria-hidden="true">✈</span>
+      <span>skyway</span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="#flights">Explore</a>
+      <a href="#my-booking">My bookings</a>
+      <a href="#services">Services</a>
+      <span class="user-chip"><span class="avatar">D</span><span>Demo traveler</span></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Your next journey starts here</p>
+        <h1 id="hero-title">Go places.<br>Make it memorable.</h1>
+        <p>Find a flight that fits your plans and book your next getaway.</p>
+      </div>
+    </section>
+
+    <section class="search-card" aria-label="Search flights">
+      <div class="search-heading">
+        <h2>Search flights</h2>
+        <span class="trip-label">✦ &nbsp; SAMPLE FLIGHTS</span>
+      </div>
+      <form class="search-form" id="search-form">
+        <div class="field">
+          <label for="origin">FROM</label>
+          <div class="input-wrap"><span aria-hidden="true">⌖</span><input id="origin" name="origin" value="SFO" maxlength="3" autocomplete="off" required aria-label="Departure airport code"></div>
+        </div>
+        <div class="field">
+          <label for="destination">TO</label>
+          <div class="input-wrap"><span aria-hidden="true">◎</span><input id="destination" name="destination" value="JFK" maxlength="3" autocomplete="off" required aria-label="Arrival airport code"></div>
+        </div>
+        <div class="field">
+          <label for="departure-date">DEPARTURE</label>
+          <div class="input-wrap"><span aria-hidden="true">▦</span><input id="departure-date" type="date" value="2027-01-15" aria-label="Departure date"></div>
+        </div>
+        <button class="primary-button" id="search-button" type="submit">Search flights &nbsp; →</button>
+      </form>
+    </section>
+
+    <section id="flights" aria-labelledby="flights-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="flights-heading">Available flights</h2>
+          <p>Choose your flight and we’ll take care of the rest.</p>
+        </div>
+        <span id="result-count" aria-live="polite"></span>
+      </div>
+      <div id="results" class="flight-list" aria-live="polite"></div>
+      <div id="message" class="notice" role="status"></div>
+    </section>
+
+    <section class="below-grid">
+      <article class="info-card">
+        <h3>A smoother way to travel</h3>
+        <p>Browse sample routes, reserve a seat, and keep your booking reference handy. This is a demo experience using sample data; no real ticket or payment is issued.</p>
+      </article>
+      <article class="info-card" id="my-booking">
+        <h3>Find your booking</h3>
+        <p>Enter the booking reference shown after you reserve a flight.</p>
+        <form class="lookup-form" id="lookup-form">
+          <input name="booking_id" placeholder="e.g. BK-ABC123" aria-label="Booking reference" required>
+          <button class="primary-button" type="submit">Look up</button>
+        </form>
+        <div id="booking-details" role="status"></div>
+      </article>
+    </section>
+
+    <section class="service-area" id="services" aria-labelledby="services-heading">
+      <div class="service-intro">
+        <h2 id="services-heading">Travel services</h2>
+        <p>Use the booking demo’s service features from one place. Results are returned by the corresponding API.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card">
+          <h3>Sign in</h3>
+          <p>Demo authentication service. It returns a sample token only.</p>
+          <form id="auth-form">
+            <div class="field"><label for="auth-username">USERNAME</label><input id="auth-username" name="username" value="demo-user" required></div>
+            <div class="field"><label for="auth-password">PASSWORD</label><input id="auth-password" name="password" type="password" value="demo" required></div>
+            <button class="primary-button wide" type="submit">Sign in</button>
+          </form>
+          <pre class="service-output" id="auth-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Passenger profiles</h3>
+          <p>Create a sample passenger profile or view profiles in memory.</p>
+          <form id="user-form">
+            <div class="field"><label for="user-id">USER ID</label><input id="user-id" name="id" value="demo-user" required></div>
+            <div class="field"><label for="user-name">NAME</label><input id="user-name" name="name" value="Demo Passenger" required></div>
+            <div class="field wide"><label for="user-email">EMAIL</label><input id="user-email" name="email" type="email" value="demo@example.com" required></div>
+            <button class="primary-button" type="submit">Save profile</button>
+            <button type="button" id="users-list-button">View all</button>
+          </form>
+          <pre class="service-output" id="users-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Seat availability</h3>
+          <p>Check the sample inventory for a flight.</p>
+          <form id="inventory-form">
+            <div class="field"><label for="inventory-flight-id">FLIGHT ID</label><input id="inventory-flight-id" name="flight_id" value="SW101" required></div>
+            <button class="primary-button" type="submit">Check seats</button>
+          </form>
+          <pre class="service-output" id="inventory-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>My bookings</h3>
+          <p>Browse bookings created during this demo session.</p>
+          <div class="inline-actions">
+            <button class="primary-button" type="button" id="bookings-list-button">Refresh bookings</button>
+          </div>
+          <pre class="service-output" id="bookings-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Mock payment</h3>
+          <p>Simulates authorization; it does not charge a payment method.</p>
+          <form id="payment-form">
+            <div class="field wide"><label for="payment-booking-id">BOOKING ID</label><input id="payment-booking-id" name="booking_id" placeholder="Select a flight first" required></div>
+            <div class="field"><label for="payment-amount">AMOUNT</label><input id="payment-amount" name="amount" type="number" min="1" step="0.01" value="249" required></div>
+            <div class="field"><label for="payment-currency">CURRENCY</label><select id="payment-currency" name="currency"><option>USD</option><option>CAD</option><option>EUR</option></select></div>
+            <button class="primary-button wide" type="submit">Authorize demo payment</button>
+          </form>
+          <pre class="service-output" id="payment-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Issue a ticket</h3>
+          <p>Create a sample ticket for an existing booking.</p>
+          <form id="ticket-form">
+            <div class="field"><label for="ticket-booking-id">BOOKING ID</label><input id="ticket-booking-id" name="booking_id" placeholder="Select a flight first" required></div>
+            <div class="field"><label for="ticket-flight-id">FLIGHT ID</label><input id="ticket-flight-id" name="flight_id" value="SW101" required></div>
+            <div class="field wide"><label for="ticket-passenger-name">PASSENGER</label><input id="ticket-passenger-name" name="passenger_name" value="Demo Passenger" required></div>
+            <div class="field wide"><label for="ticket-lookup-id">TICKET ID TO LOOK UP</label><input id="ticket-lookup-id" name="ticket_lookup_id" placeholder="Issue a ticket first"></div>
+            <button class="primary-button" type="submit">Issue ticket</button>
+            <button type="button" id="ticket-lookup-button">Look up ticket ID</button>
+          </form>
+          <pre class="service-output" id="ticket-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Check in</h3>
+          <p>Check in against a booking and receive a sample boarding group.</p>
+          <form id="checkin-form">
+            <div class="field wide"><label for="checkin-booking-id">BOOKING ID</label><input id="checkin-booking-id" name="booking_id" placeholder="Select a flight first" required></div>
+            <div class="field wide"><label for="checkin-passenger-name">PASSENGER</label><input id="checkin-passenger-name" name="passenger_name" value="Demo Passenger" required></div>
+            <button class="primary-button" type="submit">Check in</button>
+            <button type="button" id="checkin-lookup-button">View check-in</button>
+          </form>
+          <pre class="service-output" id="checkin-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Notifications</h3>
+          <p>Queue a sample notification or review notifications in memory.</p>
+          <form id="notification-form">
+            <div class="field"><label for="notification-user-id">USER ID</label><input id="notification-user-id" name="user_id" value="demo-user" required></div>
+            <div class="field"><label for="notification-channel">CHANNEL</label><select id="notification-channel" name="channel"><option>email</option><option>sms</option><option>push</option></select></div>
+            <div class="field wide"><label for="notification-message">MESSAGE</label><input id="notification-message" name="message" value="Your flight booking is confirmed" required></div>
+            <button class="primary-button" type="submit">Queue notification</button>
+            <button type="button" id="notifications-list-button">View all</button>
+          </form>
+          <pre class="service-output" id="notifications-output" role="status"></pre>
+        </article>
+
+        <article class="service-card">
+          <h3>Loyalty points</h3>
+          <p>View a sample balance or add demo points to a passenger.</p>
+          <form id="loyalty-form">
+            <div class="field"><label for="loyalty-user-id">USER ID</label><input id="loyalty-user-id" name="user_id" value="demo-user" required></div>
+            <div class="field"><label for="loyalty-points">POINTS TO ADD</label><input id="loyalty-points" name="points" type="number" min="1" max="100000" value="50" required></div>
+            <button class="primary-button" type="submit">Add points</button>
+            <button type="button" id="loyalty-balance-button">View balance</button>
+          </form>
+          <pre class="service-output" id="loyalty-output" role="status"></pre>
+        </article>
+      </div>
+      <p class="service-note">Demo data is held in each service’s memory and can reset when containers restart. Payment, login, and ticket actions are simulated.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2027 Skyway Airlines · Demo project</span>
+    <span>Sample schedules only · No real payment processing</span>
+  </footer>
+
+  <script>
+    const searchForm = document.querySelector("#search-form");
+    const results = document.querySelector("#results");
+    const resultCount = document.querySelector("#result-count");
+    const message = document.querySelector("#message");
+    const bookingDetails = document.querySelector("#booking-details");
+
+    async function requestJson(path, method = "GET", payload = null) {
+      const options = { method, headers: {} };
+      if (payload !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(payload);
+      }
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || `${method} ${path} failed (${response.status})`);
+      return data;
+    }
+
+    function formValues(form) {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function showOutput(id, value) {
+      document.querySelector(`#${id}`).textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    }
+
+    async function refreshBookings() {
+      const bookings = await requestJson("/api/bookings");
+      showOutput("bookings-output", bookings.length ? bookings : "No bookings yet. Select a flight to create one.");
+      return bookings;
+    }
+
+    function showMessage(text, kind = "") {
+      message.textContent = text;
+      message.className = `notice ${kind}`.trim();
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+    }
+
+    function makeFlightCard(flight) {
+      const card = document.createElement("article");
+      card.className = "flight-card";
+
+      const airline = document.createElement("div");
+      airline.className = "airline";
+      const mark = document.createElement("span");
+      mark.className = "airline-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "✈";
+      const airlineInfo = document.createElement("div");
+      const flightNumber = document.createElement("div");
+      flightNumber.className = "flight-number";
+      flightNumber.textContent = `Skyway ${flight.id}`;
+      const airlineSub = document.createElement("div");
+      airlineSub.className = "flight-sub";
+      airlineSub.textContent = "Sample schedule";
+      airlineInfo.append(flightNumber, airlineSub);
+      airline.append(mark, airlineInfo);
+
+      const route = document.createElement("div");
+      route.className = "route";
+      const departure = document.createElement("div");
+      departure.className = "airport";
+      const origin = document.createElement("div");
+      origin.className = "airport-code";
+      origin.textContent = flight.origin;
+      const departureTime = document.createElement("div");
+      departureTime.className = "airport-time";
+      departureTime.textContent = formatTime(flight.departure);
+      departure.append(origin, departureTime);
+      const path = document.createElement("div");
+      const line = document.createElement("div");
+      line.className = "route-line";
+      const routeCaption = document.createElement("div");
+      routeCaption.className = "route-caption";
+      routeCaption.textContent = "FLIGHT";
+      path.append(line, routeCaption);
+      const arrival = document.createElement("div");
+      arrival.className = "airport";
+      const destination = document.createElement("div");
+      destination.className = "airport-code";
+      destination.textContent = flight.destination;
+      const arrivalTime = document.createElement("div");
+      arrivalTime.className = "airport-time";
+      arrivalTime.textContent = "Arrival time not listed";
+      arrival.append(destination, arrivalTime);
+      route.append(departure, path, arrival);
+
+      const fare = document.createElement("div");
+      fare.className = "fare";
+      const fareLabel = document.createElement("small");
+      fareLabel.textContent = "Starting from";
+      const fareAmount = document.createElement("strong");
+      fareAmount.textContent = new Intl.NumberFormat([], { style: "currency", currency: flight.currency, maximumFractionDigits: 0 }).format(flight.price);
+      fare.append(fareLabel, fareAmount);
+
+      const bookButton = document.createElement("button");
+      bookButton.type = "button";
+      bookButton.className = "primary-button book-button";
+      bookButton.textContent = "Select flight";
+      bookButton.addEventListener("click", async () => {
+        bookButton.disabled = true;
+        bookButton.textContent = "Reserving...";
+        showMessage("");
+        try {
+          const response = await fetch("/api/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: "demo-user",
+              flight_id: flight.id,
+              passenger_name: "Demo Passenger"
+            })
+          });
+          const booking = await response.json();
+          if (!response.ok) throw new Error(booking.detail || `Booking failed (${response.status})`);
+          bookingDetails.textContent = `Booking ${booking.id} · ${flight.origin} to ${flight.destination} · ${booking.status}`;
+          document.querySelector("#lookup-form [name=booking_id]").value = booking.id;
+          document.querySelector("#payment-booking-id").value = booking.id;
+          document.querySelector("#ticket-booking-id").value = booking.id;
+          document.querySelector("#ticket-flight-id").value = flight.id;
+          document.querySelector("#checkin-booking-id").value = booking.id;
+          document.querySelector("#user-id").value = booking.user_id;
+          document.querySelector("#ticket-passenger-name").value = booking.passenger_name;
+          document.querySelector("#checkin-passenger-name").value = booking.passenger_name;
+          await refreshBookings();
+          showMessage(`Your flight is reserved. Booking reference: ${booking.id}`, "success");
+          document.querySelector("#my-booking").scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (error) {
+          showMessage(error.message, "error");
+        } finally {
+          bookButton.disabled = false;
+          bookButton.textContent = "Select flight";
+        }
+      });
+
+      card.append(airline, route, fare, bookButton);
+      return card;
+    }
+
+    searchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.querySelector("#search-button");
+      button.disabled = true;
+      resultCount.textContent = "";
+      results.replaceChildren();
+      showMessage("Searching sample schedules...");
+      const query = new URLSearchParams(new FormData(searchForm));
+      query.set("origin", query.get("origin").trim().toUpperCase());
+      query.set("destination", query.get("destination").trim().toUpperCase());
+      try {
+        const response = await fetch(`/api/flights/search?${query}`);
+        const flights = await response.json();
+        if (!response.ok) throw new Error(flights.detail || `Search failed (${response.status})`);
+        flights.forEach((flight) => results.append(makeFlightCard(flight)));
+        resultCount.textContent = `${flights.length} ${flights.length === 1 ? "flight" : "flights"}`;
+        showMessage(flights.length ? "Prices and schedules are sample data for this prototype." : "No sample flights found for this route. Try SFO to JFK or LAX to SEA.", flights.length ? "" : "error");
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#lookup-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const bookingId = new FormData(event.currentTarget).get("booking_id").trim();
+      bookingDetails.textContent = "Looking up booking...";
+      try {
+        const response = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}`);
+        const booking = await response.json();
+        if (!response.ok) throw new Error(booking.detail || `Lookup failed (${response.status})`);
+        bookingDetails.textContent = `Reference ${booking.id} · Flight ${booking.flight_id} · ${booking.passenger_name} · ${booking.status}`;
+        showMessage("Booking found.", "success");
+      } catch (error) {
+        bookingDetails.textContent = error.message;
+      }
+    });
+
+    document.querySelector("#auth-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const result = await requestJson("/api/auth/login", "POST", formValues(event.currentTarget));
+        showOutput("auth-output", result);
+      } catch (error) {
+        showOutput("auth-output", error.message);
+      }
+    });
+
+    document.querySelector("#user-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const result = await requestJson("/api/users", "POST", formValues(event.currentTarget));
+        showOutput("users-output", result);
+      } catch (error) {
+        showOutput("users-output", error.message);
+      }
+    });
+
+    document.querySelector("#users-list-button").addEventListener("click", async () => {
+      try {
+        showOutput("users-output", await requestJson("/api/users"));
+      } catch (error) {
+        showOutput("users-output", error.message);
+      }
+    });
+
+    document.querySelector("#inventory-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const flightId = new FormData(event.currentTarget).get("flight_id").trim();
+      try {
+        showOutput("inventory-output", await requestJson(`/api/inventory/${encodeURIComponent(flightId)}/seats`));
+      } catch (error) {
+        showOutput("inventory-output", error.message);
+      }
+    });
+
+    document.querySelector("#bookings-list-button").addEventListener("click", async () => {
+      try {
+        await refreshBookings();
+      } catch (error) {
+        showOutput("bookings-output", error.message);
+      }
+    });
+
+    document.querySelector("#payment-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = formValues(event.currentTarget);
+      values.amount = Number(values.amount);
+      try {
+        showOutput("payment-output", await requestJson("/api/payments", "POST", values));
+      } catch (error) {
+        showOutput("payment-output", error.message);
+      }
+    });
+
+    document.querySelector("#ticket-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = formValues(event.currentTarget);
+      delete values.ticket_lookup_id;
+      try {
+        const ticket = await requestJson("/api/tickets", "POST", values);
+        document.querySelector("#ticket-lookup-id").value = ticket.id;
+        showOutput("ticket-output", ticket);
+      } catch (error) {
+        showOutput("ticket-output", error.message);
+      }
+    });
+
+    document.querySelector("#ticket-lookup-button").addEventListener("click", async () => {
+      const ticketId = document.querySelector("#ticket-lookup-id").value.trim();
+      if (!ticketId) {
+        showOutput("ticket-output", "Enter a ticket ID or issue a ticket first.");
+        return;
+      }
+      try {
+        showOutput("ticket-output", await requestJson(`/api/tickets/${encodeURIComponent(ticketId)}`));
+      } catch (error) {
+        showOutput("ticket-output", error.message);
+      }
+    });
+
+    document.querySelector("#checkin-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        showOutput("checkin-output", await requestJson("/api/checkin", "POST", formValues(event.currentTarget)));
+      } catch (error) {
+        showOutput("checkin-output", error.message);
+      }
+    });
+
+    document.querySelector("#checkin-lookup-button").addEventListener("click", async () => {
+      const bookingId = document.querySelector("#checkin-booking-id").value.trim();
+      if (!bookingId) {
+        showOutput("checkin-output", "Enter a booking ID first.");
+        return;
+      }
+      try {
+        showOutput("checkin-output", await requestJson(`/api/checkin/${encodeURIComponent(bookingId)}`));
+      } catch (error) {
+        showOutput("checkin-output", error.message);
+      }
+    });
+
+    document.querySelector("#notification-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        showOutput("notifications-output", await requestJson("/api/notifications", "POST", formValues(event.currentTarget)));
+      } catch (error) {
+        showOutput("notifications-output", error.message);
+      }
+    });
+
+    document.querySelector("#notifications-list-button").addEventListener("click", async () => {
+      try {
+        showOutput("notifications-output", await requestJson("/api/notifications"));
+      } catch (error) {
+        showOutput("notifications-output", error.message);
+      }
+    });
+
+    document.querySelector("#loyalty-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = formValues(event.currentTarget);
+      values.points = Number(values.points);
+      try {
+        showOutput("loyalty-output", await requestJson("/api/loyalty/points", "POST", values));
+      } catch (error) {
+        showOutput("loyalty-output", error.message);
+      }
+    });
+
+    document.querySelector("#loyalty-balance-button").addEventListener("click", async () => {
+      const userId = document.querySelector("#loyalty-user-id").value.trim();
+      try {
+        showOutput("loyalty-output", await requestJson(`/api/loyalty/${encodeURIComponent(userId)}/points`));
+      } catch (error) {
+        showOutput("loyalty-output", error.message);
+      }
+    });
+
+    searchForm.requestSubmit();
+  </script>
+</body>
+</html>

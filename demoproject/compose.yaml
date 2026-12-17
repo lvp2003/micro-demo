@@ -1,0 +1,52 @@
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend-service
+      - auth-service
+      - user-service
+      - flight-search-service
+      - inventory-service
+      - booking-service
+      - payment-service
+      - ticket-service
+      - checkin-service
+      - notification-service
+      - loyalty-service
+  frontend-service:
+    image: flight-frontend:1.0.0
+    build: ./frontend-service
+  auth-service:
+    image: flight-auth-service:1.0.0
+    build: ./auth-service
+  user-service:
+    image: flight-user-service:1.0.0
+    build: ./user-service
+  flight-search-service:
+    image: flight-search-service:1.0.0
+    build: ./flight-search-service
+  inventory-service:
+    image: flight-inventory-service:1.0.0
+    build: ./inventory-service
+  booking-service:
+    image: flight-booking-service:1.0.0
+    build: ./booking-service
+  payment-service:
+    image: flight-payment-service:1.0.0
+    build: ./payment-service
+  ticket-service:
+    image: flight-ticket-service:1.0.0
+    build: ./ticket-service
+  checkin-service:
+    image: flight-checkin-service:1.0.0
+    build: ./checkin-service
+  notification-service:
+    image: flight-notification-service:1.0.0
+    build: ./notification-service
+  loyalty-service:
+    image: flight-loyalty-service:1.0.0
+    build: ./loyalty-service
